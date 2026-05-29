@@ -7,24 +7,26 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 async def run_critique_node(state: AgentState) -> dict:
     """
     Acts as a Manager that critiques the Recommender's strategy.
     Rejects the strategy if it violates business rules.
     """
-    logger.info(f"[Critique Node] Task {state['task_id']}: Evaluating strategy for {state['target_component']}")
-    
+    logger.info(
+        f"[Critique Node] Task {state['task_id']}: Evaluating strategy for {state['target_component']}")
+
     llm = ChatOpenAI(
-        openai_api_key=settings.OPENROUTER_API_KEY,
-        openai_api_base="https://openrouter.ai/api/v1",
+        openai_api_key=settings.AIML_API_KEY,
+        openai_api_base="https://api.aimlapi.com/v1",
         model_name="openai/gpt-4o-mini",
         max_tokens=1000
     )
-    
+
     recommendation = state.get("strategic_recommendation", "")
     decision = state.get("final_decision", "")
     price_anomaly = state.get("price_anomaly", False)
-    
+
     prompt = f"""
     You are the Senior Business Manager reviewing a proposed strategy for '{state['target_component']}'.
     
@@ -46,7 +48,7 @@ async def run_critique_node(state: AgentState) -> dict:
       "feedback": "string"
     }}
     """
-    
+
     try:
         response = await llm.ainvoke(prompt)
         content = response.content
@@ -55,8 +57,9 @@ async def run_critique_node(state: AgentState) -> dict:
             data = json.loads(match.group(0))
             passed = data.get("passed", True)
             feedback = data.get("feedback", "")
-            
-            logger.info(f"[Critique Node] Strategy Passed: {passed}. Feedback: {feedback}")
+
+            logger.info(
+                f"[Critique Node] Strategy Passed: {passed}. Feedback: {feedback}")
             return {
                 "critique_passed": passed,
                 "critique_feedback": feedback

@@ -8,33 +8,36 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 async def run_recommender_node(state: AgentState) -> dict:
     """
     Generates strategic recommendations based on analysis.
     """
-    logger.info(f"[Recommender Node] Task {state['task_id']}: Generating strategy for {state['target_component']}")
-    
+    logger.info(
+        f"[Recommender Node] Task {state['task_id']}: Generating strategy for {state['target_component']}")
+
     llm = ChatOpenAI(
-        openai_api_key=settings.OPENROUTER_API_KEY,
-        openai_api_base="https://openrouter.ai/api/v1",
+        openai_api_key=settings.AIML_API_KEY,
+        openai_api_base="https://api.aimlapi.com/v1",
         model_name="openai/gpt-4o-mini",
         max_tokens=2000
     )
-    
+
     analysis = state.get("sentiment_analysis", {})
     price_anomaly = state.get("price_anomaly", False)
-    
+
     # Retrieve past memory (RAG)
     past_context = ""
     try:
-        results = vector_store.similarity_search(state['target_component'], top_k=2)
+        results = vector_store.similarity_search(
+            state['target_component'], top_k=2)
         if results:
             past_context = "\n".join([r['text'] for r in results])
     except Exception as e:
         logger.error(f"Failed to fetch Pinecone memory: {e}")
-        
+
     critique_feedback = state.get("critique_feedback", "")
-    
+
     prompt = f"""
     Based on the following competitor analysis for '{state['target_component']}':
     - Cheapest Competitor: {(analysis or {}).get('cheapest') or {}}
@@ -56,7 +59,7 @@ async def run_recommender_node(state: AgentState) -> dict:
       "decision": "keyword"
     }}
     """
-    
+
     try:
         response = await llm.ainvoke(prompt)
         content = response.content
@@ -67,7 +70,7 @@ async def run_recommender_node(state: AgentState) -> dict:
             decision = data.get("decision", "MAINTAIN")
         else:
             raise ValueError("No JSON object found")
-            
+
         return {
             "strategic_recommendation": recommendation,
             "final_decision": decision,

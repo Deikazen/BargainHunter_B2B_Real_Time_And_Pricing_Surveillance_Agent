@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-const API_BASE_URL = "https://a791-2404-8000-1024-4b21-1fd-950c-b0f1-1ee9.ngrok-free.app/api/v1";
+const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
 
 // Fungsi helper dipisahkan di luar komponen agar tidak dibuat ulang tiap render
 const getPlatformTag = (url) => {
@@ -457,10 +457,10 @@ const Dashboard = () => {
 
                   {/* Komponen Badge Tag Platform */}
                   <span className={`text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider border ${platform === 'Amazon'
-                      ? 'bg-amber-50 text-amber-700 border-amber-200'
-                      : platform === 'External'
-                        ? 'bg-slate-100 text-slate-600 border-slate-200'
-                        : 'bg-blue-50 text-blue-700 border-blue-200'
+                    ? 'bg-amber-50 text-amber-700 border-amber-200'
+                    : platform === 'External'
+                      ? 'bg-slate-100 text-slate-600 border-slate-200'
+                      : 'bg-blue-50 text-blue-700 border-blue-200'
                     }`}>
                     {platform}
                   </span>

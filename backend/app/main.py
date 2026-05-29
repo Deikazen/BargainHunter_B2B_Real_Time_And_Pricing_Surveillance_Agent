@@ -8,7 +8,8 @@ from backend.app.db.session import engine, Base
 from backend.app.models import domain
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+logging.basicConfig(level=logging.INFO,
+                    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 app = FastAPI(
@@ -30,6 +31,7 @@ app.add_middleware(
     expose_headers=["*"],
 )
 
+
 @app.middleware("http")
 async def add_ngrok_skip_header(request, call_next):
     response = await call_next(request)
@@ -38,7 +40,9 @@ async def add_ngrok_skip_header(request, call_next):
     return response
 
 # Include routers
-app.include_router(surveillance.router, prefix="/api/v1/surveillance", tags=["Surveillance"])
+app.include_router(surveillance.router,
+                   prefix="/api/v1/surveillance", tags=["Surveillance"])
+
 
 @app.get("/health")
 def health_check():

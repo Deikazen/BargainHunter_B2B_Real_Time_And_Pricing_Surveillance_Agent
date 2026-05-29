@@ -6,21 +6,23 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+
 async def run_analyzer_node(state: AgentState) -> dict:
     """
     Analyzes sentiment of reviews and detects pricing anomalies.
     """
-    logger.info(f"[Analyzer Node] Task {state['task_id']}: Analyzing data for {state['target_component']}")
-    
+    logger.info(
+        f"[Analyzer Node] Task {state['task_id']}: Analyzing data for {state['target_component']}")
+
     llm = ChatOpenAI(
-        openai_api_key=settings.OPENROUTER_API_KEY,
-        openai_api_base="https://openrouter.ai/api/v1",
+        openai_api_key=settings.AIML_API_KEY,
+        openai_api_base="https://api.aimlapi.com/v1",
         model_name="openai/gpt-4o-mini",
-        max_tokens=1000
+        max_tokens=4000
     )
-    
+
     products_text = json.dumps(state.get("extracted_products", []), indent=2)
-    
+
     prompt = f"""
     Analyze the following competitor products found for '{state['target_component']}':
     Products: 
@@ -40,11 +42,11 @@ async def run_analyzer_node(state: AgentState) -> dict:
     }}
     Be extremely concise to save tokens. Do not include extra text.
     """
-    
+
     try:
         response = await llm.ainvoke(prompt)
         content = response.content
-        
+
         # Use regex to find JSON block to be robust against markdown or extra text
         import re
         match = re.search(r'\{.*\}', content, re.DOTALL)
@@ -53,7 +55,7 @@ async def run_analyzer_node(state: AgentState) -> dict:
             analysis = json.loads(clean_json)
         else:
             raise ValueError("No JSON object found in response")
-        
+
         return {
             "sentiment_analysis": {
                 "cheapest": analysis.get("cheapest_product", {}),
