@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 
-const API_BASE_URL = "https://bargainhunter-b2b-real-time-and-pricing.onrender.com/";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // Fungsi helper dipisahkan di luar komponen agar tidak dibuat ulang tiap render
 const getPlatformTag = (url) => {
